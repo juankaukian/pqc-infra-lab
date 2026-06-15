@@ -1,0 +1,14 @@
+# Generated lab material
+certs/classical/*
+certs/pq/*
+certs/reports/*
+!certs/classical/.gitkeep
+!certs/pq/.gitkeep
+!certs/reports/.gitkeep
+
+# Local/editor noise
+.DS_Store
+.env
+*.log
+tmp/
+

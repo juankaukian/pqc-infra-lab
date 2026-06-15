@@ -1,0 +1,35 @@
+services:
+  oqs-openssl:
+    image: pqc-infra-lab-oqs-openssl:local
+    build:
+      context: ./docker/oqs-openssl
+
+  client:
+    image: pqc-infra-lab-client:local
+    build:
+      context: ./docker/client
+      args:
+        OQS_BASE_IMAGE: pqc-infra-lab-oqs-openssl:local
+    volumes:
+      - ./:/lab
+    working_dir: /lab
+    environment:
+      OPENSSL_CONF: /opt/oqs/ssl/openssl.cnf
+      LD_LIBRARY_PATH: /opt/oqs/lib64:/opt/oqs/lib
+      PQC_LAB_CONTAINER: "1"
+
+  nginx-pq:
+    image: pqc-infra-lab-nginx-pq:local
+    build:
+      context: ./docker/nginx-pq
+      args:
+        OQS_BASE_IMAGE: pqc-infra-lab-oqs-openssl:local
+    ports:
+      - "127.0.0.1:8443:443"
+    volumes:
+      - ./certs:/lab/certs:ro
+    environment:
+      CERT_MODE: ${CERT_MODE:-classical}
+      OPENSSL_CONF: /opt/oqs/ssl/openssl.cnf
+      LD_LIBRARY_PATH: /opt/oqs/lib64:/opt/oqs/lib
+      PQC_LAB_CONTAINER: "1"
